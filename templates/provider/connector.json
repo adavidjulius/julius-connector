@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "id": "CHANGE-ME",
+  "display_name": "CHANGE ME",
+  "version": "1.0.0",
+  "kind": "provider",
+  "description": "CHANGE ME — Describe what this provider connects to.",
+  "tags": ["provider"],
+  "homepage": "https://github.com/CHANGE-ME",
+  "trust_tier": "community",
+  "permissions": {
+    "network": ["localhost"],
+    "filesystem": "none",
+    "subprocess": false,
+    "env_vars": []
+  },
+  "install": {
+    "files": ["connector.json"],
+    "runtime": "none"
+  },
+  "capabilities": {
+    "provider": {
+      "protocol": "openai-compat",
+      "endpoint": "http://127.0.0.1:8080/v1",
+      "models_endpoint": "/models",
+      "default_model": "default-model",
+      "models": [
+        {
+          "id": "default-model",
+          "name": "Default Model",
+          "desc": "CHANGE ME — Describe the model.",
+          "max_context": 128000
+        }
+      ],
+      "lifecycle": {
+        "start_command": ["CHANGE-ME", "start"],
+        "health_timeout_ms": 10000
+      }
+    }
+  }
+}

@@ -1,0 +1,55 @@
+{
+  "schema_version": "1.0",
+  "repository": "julius-connector",
+  "connectors": [
+    {
+      "id": "review_playbook",
+      "display_name": "Code Review Playbook",
+      "version": "1.0.0",
+      "kind": "skill",
+      "description": "Domain engineering checklist loaded for code review, security, and pull request verification tasks.",
+      "aliases": [
+        "review-playbook",
+        "code_review"
+      ],
+      "tags": [
+        "review",
+        "checklist",
+        "security",
+        "skill"
+      ],
+      "trust_tier": "official",
+      "manifest_path": "connectors/review_playbook/connector.json",
+      "files": {
+        "connector.json": "f44adae10fc4d4a821d2c03add657ab42707d7ea5a9c86e50a621794f7cfee66",
+        "SKILL.md": "b09d182fa2e2b934efb11eae91c2fff288f822a493603557c4b81ff14cc01839"
+      }
+    },
+    {
+      "id": "web_scraping",
+      "display_name": "Web Scraping Engine",
+      "version": "1.0.0",
+      "kind": "bundle",
+      "description": "Fast outbound web scraping, structured CSS/attribute DOM extraction, and bounded crawling for Julius.",
+      "aliases": [
+        "web_scrapping",
+        "scraper",
+        "scrape"
+      ],
+      "tags": [
+        "web",
+        "scraping",
+        "dom",
+        "crawler"
+      ],
+      "trust_tier": "official",
+      "manifest_path": "connectors/web_scraping/connector.json",
+      "files": {
+        "connector.json": "35b2afc60b2a68e99b8ca05d1eb3a63e58112c0336b7fbb569cbc9627df9f2dd",
+        "SKILL.md": "5e84c7b26a87b7d590bdecfab9120d4be8559c2fc7ecd0d72216fa64b7e3562b",
+        "package.json": "48df090051e3607f65af08050daa1047054569c78f8b88746f10c7aacd9f971c",
+        "src/worker.ts": "845bfd994860769d64204c8423d4d19c9ce40620d641ab0597d4484cf32880e9"
+      }
+    }
+  ]
+}

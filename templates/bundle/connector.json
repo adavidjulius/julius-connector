@@ -1,0 +1,45 @@
+{
+  "schema_version": "1.0",
+  "id": "CHANGE-ME",
+  "display_name": "CHANGE ME",
+  "version": "1.0.0",
+  "kind": "bundle",
+  "description": "CHANGE ME — Describe what this tool does.",
+  "aliases": [],
+  "tags": [],
+  "trust_tier": "community",
+  "permissions": {
+    "network": ["none"],
+    "filesystem": "none",
+    "subprocess": false,
+    "env_vars": []
+  },
+  "install": {
+    "files": ["connector.json", "SKILL.md", "src/worker.ts"],
+    "runtime": "node"
+  },
+  "capabilities": {
+    "tools": [
+      {
+        "name": "CHANGE_ME",
+        "description": "CHANGE ME — Describe what this tool does.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "input": { "type": "string", "description": "CHANGE ME" }
+          },
+          "required": ["input"]
+        },
+        "timeout_ms": 30000
+      }
+    ],
+    "worker": {
+      "transport": "stdio-ndjson",
+      "command": ["node", "src/worker.ts"],
+      "idle_ttl_seconds": 300
+    },
+    "skill": {
+      "path": "SKILL.md"
+    }
+  }
+}

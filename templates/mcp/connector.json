@@ -1,0 +1,25 @@
+{
+  "schema_version": "1.0",
+  "id": "CHANGE-ME",
+  "display_name": "CHANGE ME",
+  "version": "1.0.0",
+  "kind": "mcp",
+  "description": "CHANGE ME — Describe what MCP tools this exposes.",
+  "trust_tier": "community",
+  "permissions": {
+    "network": ["localhost"],
+    "filesystem": "none",
+    "subprocess": true,
+    "env_vars": []
+  },
+  "install": {
+    "files": ["connector.json"],
+    "runtime": "node"
+  },
+  "capabilities": {
+    "mcp": {
+      "server_name": "CHANGE-ME",
+      "command": ["npx", "-y", "CHANGE-ME-npm-package"]
+    }
+  }
+}

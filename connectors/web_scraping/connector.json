@@ -1,0 +1,80 @@
+{
+  "$schema": "../../schema/connector.schema.json",
+  "schema_version": "1.0",
+  "id": "web_scraping",
+  "display_name": "Web Scraping Engine",
+  "version": "1.0.0",
+  "kind": "bundle",
+  "description": "Fast outbound web scraping, structured CSS/attribute DOM extraction, and bounded crawling for Julius.",
+  "aliases": ["web_scrapping", "scraper", "scrape"],
+  "tags": ["web", "scraping", "dom", "crawler"],
+  "homepage": "https://github.com/adavidjulius/julius-connector/tree/main/connectors/web_scraping",
+  "trust_tier": "official",
+  "notice": "",
+  "permissions": {
+    "network": ["outbound-http"],
+    "filesystem": "workspace-only",
+    "subprocess": false,
+    "env_vars": []
+  },
+  "install": {
+    "files": ["connector.json", "SKILL.md", "package.json", "src/worker.ts"],
+    "runtime": "node"
+  },
+  "capabilities": {
+    "tools": [
+      {
+        "name": "scrape_url",
+        "description": "Fetch an HTTP(S) page and extract clean readable text, title, metadata, and links.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "url": { "type": "string", "description": "Target http:// or https:// URL" },
+            "selector": { "type": "string", "description": "Optional CSS selector filter (tag, #id, .class, tag.class)" },
+            "max_chars": { "type": "integer", "default": 12000 }
+          },
+          "required": ["url"]
+        },
+        "timeout_ms": 30000
+      },
+      {
+        "name": "extract_dom",
+        "description": "Extract structured lists of text or attributes matching a selector map from a web page.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "url": { "type": "string" },
+            "selectors": {
+              "type": "object",
+              "description": "Mapping of output field name to CSS selector (append @attr such as 'a@href' for attribute extraction)"
+            }
+          },
+          "required": ["url", "selectors"]
+        },
+        "timeout_ms": 30000
+      },
+      {
+        "name": "crawl_site",
+        "description": "Perform a same-origin BFS crawl across linked pages bounded by max_pages and max_depth.",
+        "input_schema": {
+          "type": "object",
+          "properties": {
+            "url": { "type": "string" },
+            "max_pages": { "type": "integer", "default": 5 },
+            "max_depth": { "type": "integer", "default": 1 }
+          },
+          "required": ["url"]
+        },
+        "timeout_ms": 45000
+      }
+    ],
+    "worker": {
+      "transport": "stdio-ndjson",
+      "command": ["node", "src/worker.ts"],
+      "idle_ttl_seconds": 300
+    },
+    "skill": {
+      "path": "SKILL.md"
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "schema_version": "1.0",
+  "id": "CHANGE-ME",
+  "display_name": "CHANGE ME",
+  "version": "1.0.0",
+  "kind": "skill",
+  "description": "CHANGE ME — Describe what knowledge or guidance this skill provides.",
+  "trust_tier": "community",
+  "permissions": {
+    "network": ["none"],
+    "filesystem": "none",
+    "subprocess": false,
+    "env_vars": []
+  },
+  "install": {
+    "files": ["connector.json", "SKILL.md"],
+    "runtime": "none"
+  },
+  "capabilities": {
+    "skill": {
+      "path": "SKILL.md"
+    }
+  }
+}

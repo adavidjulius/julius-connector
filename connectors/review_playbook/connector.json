@@ -1,0 +1,29 @@
+{
+  "$schema": "../../schema/connector.schema.json",
+  "schema_version": "1.0",
+  "id": "review_playbook",
+  "display_name": "Code Review Playbook",
+  "version": "1.0.0",
+  "kind": "skill",
+  "description": "Domain engineering checklist loaded for code review, security, and pull request verification tasks.",
+  "aliases": ["review-playbook", "code_review"],
+  "tags": ["review", "checklist", "security", "skill"],
+  "homepage": "https://github.com/adavidjulius/julius-connector/tree/main/connectors/review_playbook",
+  "trust_tier": "official",
+  "notice": "",
+  "permissions": {
+    "network": ["none"],
+    "filesystem": "none",
+    "subprocess": false,
+    "env_vars": []
+  },
+  "install": {
+    "files": ["connector.json", "SKILL.md"],
+    "runtime": "none"
+  },
+  "capabilities": {
+    "skill": {
+      "path": "SKILL.md"
+    }
+  }
+}
