@@ -20,6 +20,8 @@
 ### Testing
 
 - [ ] `smoke-test.ts` exits 0
+- [ ] `npm run build-index` executed and `index.json` updated
+- [ ] `npm run validate && npm test && npm run check-index` pass
 - [ ] Linked and tested in local Julius
 - [ ] No secrets in package files
 - [ ] Permissions are least-privilege
@@ -32,7 +34,7 @@
 
 ### Checklist
 
-- [ ] I have read [CONTRIBUTING.md](../CONTRIBUTING.md)
+- [ ] I have read [CONTRIBUTING.md](CONTRIBUTING.md)
 - [ ] My connector passes `smoke-test.ts` with exit code 0
 - [ ] My connector uses `trust_tier: "community"`
 - [ ] No hardcoded API keys or secrets

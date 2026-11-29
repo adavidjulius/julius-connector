@@ -536,17 +536,23 @@ link.<id>.<tool> {"param": "value"}
 - **License**: MIT
 ```
 
-### Step 6: Verify Everything Passes
+### Step 6: Verify Everything Passes and Rebuild the Index
 
 ```bash
 # Run smoke test
 node <path-to-julius>/.agents/skills/connector-maker/scripts/smoke-test.ts "connectors/<your-connector-id>"
+
+# Rebuild index.json and run all registry CI checks
+npm run build-index
+npm run validate
+npm test
+npm run check-index
 ```
 
 ### Step 7: Commit and Push
 
 ```bash
-git add connectors/<your-connector-id>/
+git add connectors/<your-connector-id>/ index.json
 git commit -m "feat(connector): add <your-connector-id> connector
 
 - Kind: <provider|mcp|bundle|skill>
@@ -661,6 +667,7 @@ Use this checklist before opening your PR:
 - [ ] `README.md` added for contributor context
 - [ ] No competitor branding anywhere
 - [ ] `notice` field includes any ToS/disclaimer warnings
+- [ ] `index.json` rebuilt (`npm run build-index` / `npm run check-index` passes)
 - [ ] PR follows the template
 
 ---

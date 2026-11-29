@@ -13,12 +13,17 @@ const TEMPLATES_DIR = path.join(ROOT, 'templates');
 
 const SECRET_PATTERNS = [
   /sk-[A-Za-z0-9]{20,}/,
+  /sk-ant-[A-Za-z0-9_-]{20,}/,
   /ghp_[A-Za-z0-9]{20,}/,
   /github_pat_[A-Za-z0-9_]{20,}/,
+  /nvapi-[A-Za-z0-9_-]{20,}/,
+  /xox[baprs]-[0-9A-Za-z-]{10,}/,
   /AIza[0-9A-Za-z_-]{35}/,
   /AKIA[0-9A-Z]{16}/,
   /-----BEGIN [A-Z ]*PRIVATE KEY-----/,
 ];
+
+const WINDOWS_CMD_BINS = new Set(['npm', 'npx', 'pnpm', 'yarn', 'tsx']);
 
 interface WorkerRpcClient {
   request: (payload: Record<string, unknown>, timeoutMs?: number) => Promise<Record<string, any>>;
@@ -26,10 +31,17 @@ interface WorkerRpcClient {
 }
 
 function startWorkerClient(command: string[], cwd: string): WorkerRpcClient {
-  const [bin, ...args] = command;
+  const [rawBin, ...args] = command;
+  const bin =
+    rawBin === 'node'
+      ? process.execPath
+      : process.platform === 'win32' && WINDOWS_CMD_BINS.has(rawBin)
+        ? `${rawBin}.cmd`
+        : rawBin;
   const child = spawn(bin, args, {
     cwd,
-    shell: false,
+    shell: process.platform === 'win32' && /\.(cmd|bat)$/i.test(bin),
+    windowsHide: true,
     stdio: ['pipe', 'pipe', 'pipe'],
   });
 
@@ -109,20 +121,26 @@ function startWorkerClient(command: string[], cwd: string): WorkerRpcClient {
 }
 
 function scanConnectorFiles(connectorDir: string, id: string, installFiles: string[]): void {
-  const resolvedRoot = path.resolve(connectorDir);
+  const resolvedRoot = fs.realpathSync(path.resolve(connectorDir));
   for (const rel of installFiles) {
     assert.ok(!path.isAbsolute(rel) && !rel.split(/[\\/]/).includes('..'), `${id}: unsafe install path ${rel}`);
     assert.ok(!rel.includes('node_modules'), `${id}: node_modules disallowed in install.files (${rel})`);
     const full = path.resolve(resolvedRoot, rel);
     assert.ok(full.startsWith(resolvedRoot + path.sep), `${id}: path escape detected for ${rel}`);
     assert.ok(fs.existsSync(full), `${id}: missing install file ${rel}`);
+    const fullReal = fs.realpathSync(full);
+    assert.ok(fullReal.startsWith(resolvedRoot + path.sep), `${id}: symlink escape detected for ${rel}`);
 
     const content = fs.readFileSync(full, 'utf8');
     for (const pattern of SECRET_PATTERNS) {
       assert.equal(pattern.test(content), false, `${id}: secret-like token detected in ${rel}`);
     }
-    if (rel.endsWith('.ts') || rel.endsWith('.js') || rel.endsWith('.mjs')) {
-      assert.equal(/shell\s*:\s*true/.test(content), false, `${id}: shell: true is forbidden (${rel})`);
+    if (rel.endsWith('.ts') || rel.endsWith('.tsx') || rel.endsWith('.js') || rel.endsWith('.mjs') || rel.endsWith('.cjs')) {
+      const codeOnly = content.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/.*$/gm, '');
+      assert.equal(/\bshell\s*:\s*true\b/.test(codeOnly), false, `${id}: shell: true is forbidden (${rel})`);
+      if (/(?:(?<![a-zA-Z0-9_.])exec(?:Sync)?|child_process\.exec(?:Sync)?)\s*\(/.test(codeOnly) && /node:child_process|['"]child_process['"]/.test(codeOnly)) {
+        assert.fail(`${id}: shell exec/execSync is forbidden (${rel}); use execFile/execFileSync with shell: false`);
+      }
     }
   }
 }
@@ -201,7 +219,9 @@ async function main(): Promise<void> {
       if (!entry.isDirectory()) continue;
       const tmplManifest = path.join(TEMPLATES_DIR, entry.name, 'connector.json');
       assert.ok(fs.existsSync(tmplManifest), `Missing connector.json in template ${entry.name}`);
-      JSON.parse(fs.readFileSync(tmplManifest, 'utf8'));
+      const tmpl = JSON.parse(fs.readFileSync(tmplManifest, 'utf8')) as Record<string, unknown>;
+      assert.equal(tmpl.schema_version, '1.0', `Template ${entry.name} must declare schema_version "1.0"`);
+      assert.equal(tmpl.kind, entry.name, `Template ${entry.name} kind must match directory name`);
     }
   }
 
