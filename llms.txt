@@ -1,0 +1,62 @@
+# julius-connector — Agent Spec (Schema v1.0)
+
+> Spec for AI agents to build, verify, and ship **Julius** connectors with zero core edits and zero npm deps (Node 22.18+ / 24+).
+
+## 1. 4-Tier Matrix (Always Pick Smallest Tier)
+- `provider`: Exposes `/v1/messages`, `/v1/chat/completions`, `/v1/models`, `/api/chat`, or `/api/tags` -> `connector.json` only (`runtime: "none"`).
+- `mcp`: Imports `@modelcontextprotocol/sdk`, `fastmcp`, or `mcp` -> `connector.json` only (`capabilities.mcp`).
+- `skill`: Docs, prompts, rules, or checklists only -> `connector.json` + `SKILL.md`.
+- `bundle`: CLI, script, REST/OpenAPI API, or library -> `connector.json` + `SKILL.md` + `src/worker.ts` (+ optional `vendor/*`).
+
+## 2. Schema v1.0 (`connectors/<id>/connector.json`)
+```json
+{
+  "$schema": "../../schema/connector.schema.json",
+  "schema_version": "1.0",
+  "id": "my-tool",
+  "display_name": "My Tool",
+  "version": "1.0.0",
+  "kind": "bundle",
+  "description": "One-line summary.",
+  "trust_tier": "community",
+  "permissions": { "network": ["none"], "filesystem": "none", "subprocess": false, "env_vars": [] },
+  "install": { "files": ["connector.json", "SKILL.md", "src/worker.ts"], "runtime": "node" },
+  "capabilities": {
+    "tools": [{ "name": "run_action", "description": "...", "input_schema": { "type": "object", "properties": { "input": { "type": "string" } }, "required": ["input"] } }],
+    "worker": { "transport": "stdio-ndjson", "command": ["node", "src/worker.ts"], "idle_ttl_seconds": 300 },
+    "skill": { "path": "SKILL.md" }
+  }
+}
+```
+Rules: `id` `/^[a-z0-9][a-z0-9_-]{1,48}$/` matches dir name; `tools[*].name` `/^[a-z][a-z0-9_]{1,48}$/`; list every file in `install.files` (no `node_modules`). Omit `package.json` when using Node built-ins.
+
+## 3. Worker (`src/worker.ts` — `stdio-ndjson`, erasable TS)
+Write NDJSON only to `stdout` (logs to `stderr`). Never use `shell: true`, `exec`, or `.cmd` suffixes:
+```ts
+import { createInterface } from 'node:readline';
+const TOOLS = [{ name: 'run_action', description: '...', input_schema: { type: 'object', properties: { input: { type: 'string' } }, required: ['input'] } }];
+const HANDLERS: Record<string, (a: Record<string, unknown>) => Promise<unknown>> = { run_action: async (a) => String(a.input ?? '') };
+const send = (p: Record<string, unknown>) => process.stdout.write(`${JSON.stringify(p)}\n`);
+createInterface({ input: process.stdin, crlfDelay: Infinity }).on('line', (raw) => {
+  const s = raw.trim(); if (!s) return;
+  void (async () => {
+    let reqId: unknown = null;
+    try {
+      const r = JSON.parse(s);
+      reqId = r.id ?? null;
+      if (r.method === 'ping') send({ id: reqId, ok: true, output: 'pong', data: { pong: true } });
+      else if (r.method === 'list_tools') send({ id: reqId, ok: true, output: JSON.stringify(TOOLS), data: { tools: TOOLS } });
+      else if (r.method === 'shutdown') { send({ id: reqId, ok: true, output: 'shutdown' }); process.exit(0); }
+      else if (r.method === 'call_tool') {
+        const fn = HANDLERS[String(r.tool ?? r.params?.name ?? '')]; if (!fn) throw new Error('Unknown tool');
+        const res = await fn((r.args ?? r.params?.args ?? {}) as Record<string, unknown>);
+        send({ id: reqId, ok: true, output: typeof res === 'string' ? res : JSON.stringify(res), data: res });
+      } else send({ id: reqId, ok: false, error: `Unsupported: ${String(r.method)}` });
+    } catch (e) { send({ id: reqId, ok: false, error: e instanceof Error ? e.message : String(e) }); }
+  })();
+});
+```
+
+## 4. Rules & Commands
+Budgets: package `<= 250 KB`, `tools` schema `<= 2000` tokens, `SKILL.md` (`---` frontmatter) `<= 12 KB`. No secrets, `[;&|`$<>()]` in argv, `..` paths, or competitor branding.
+Run: `node scripts/verify.ts connectors/<id>` (until exit `0`) -> `node scripts/build-index.ts` -> `julius link ./connectors/<id> -y` (PR to `adavidjulius/julius-connector`).

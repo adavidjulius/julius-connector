@@ -32,6 +32,8 @@
       "kind": "bundle",
       "description": "Fast outbound web scraping, structured CSS/attribute DOM extraction, and bounded crawling for Julius.",
       "aliases": [
+        "web-scraping",
+        "web-scrapping",
         "web_scrapping",
         "scraper",
         "scrape"
@@ -45,10 +47,9 @@
       "trust_tier": "official",
       "manifest_path": "connectors/web_scraping/connector.json",
       "files": {
-        "connector.json": "35b2afc60b2a68e99b8ca05d1eb3a63e58112c0336b7fbb569cbc9627df9f2dd",
+        "connector.json": "665523525dda42f1e054201893a90f8ef3b5e28b0713f9e8d11105d829818d8c",
         "SKILL.md": "5e84c7b26a87b7d590bdecfab9120d4be8559c2fc7ecd0d72216fa64b7e3562b",
-        "package.json": "48df090051e3607f65af08050daa1047054569c78f8b88746f10c7aacd9f971c",
-        "src/worker.ts": "845bfd994860769d64204c8423d4d19c9ce40620d641ab0597d4484cf32880e9"
+        "src/worker.ts": "37f0c9005c5adc99e7284919939ec761af82d9fcffc54c3dfb02608ddf510cc4"
       }
     }
   ]

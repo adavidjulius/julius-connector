@@ -6,7 +6,7 @@
   "version": "1.0.0",
   "kind": "bundle",
   "description": "Fast outbound web scraping, structured CSS/attribute DOM extraction, and bounded crawling for Julius.",
-  "aliases": ["web_scrapping", "scraper", "scrape"],
+  "aliases": ["web-scraping", "web-scrapping", "web_scrapping", "scraper", "scrape"],
   "tags": ["web", "scraping", "dom", "crawler"],
   "homepage": "https://github.com/adavidjulius/julius-connector/tree/main/connectors/web_scraping",
   "trust_tier": "official",
@@ -18,7 +18,7 @@
     "env_vars": []
   },
   "install": {
-    "files": ["connector.json", "SKILL.md", "package.json", "src/worker.ts"],
+    "files": ["connector.json", "SKILL.md", "src/worker.ts"],
     "runtime": "node"
   },
   "capabilities": {

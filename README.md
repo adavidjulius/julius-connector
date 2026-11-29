@@ -1,31 +1,29 @@
 # julius-connector
 
-Official catalog and starter templates of verified connectors, bundles, MCP bridges, providers, and skills for **[Julius](https://github.com/adavidjulius/julius)**.
+Official catalog, Schema v1.0 contract, and zero-dependency tooling for **[Julius](https://github.com/adavidjulius/julius)** connectors (`provider`, `mcp`, `skill`, `bundle`).
 
 ## Available Connectors
 
-| ID | Kind | Description |
-|---|---|---|
-| `web_scraping` | `bundle` | Outbound HTTP(S) web scraping, CSS/attribute DOM extraction, and bounded same-origin crawling (`scrape_url`, `extract_dom`, `crawl_site`) |
-| `review_playbook` | `skill` | Engineering checklist loaded for code review, security auditing, and PR verification |
+| ID | Aliases | Kind | Description |
+| --- | --- | --- | --- |
+| `web_scraping` | `web-scraping`, `scraper`, `scrape` | `bundle` | Outbound HTTP(S) scraping, CSS/attribute DOM extraction, and same-origin BFS crawling (`scrape_url`, `extract_dom`, `crawl_site`) |
+| `review_playbook` | `review-playbook`, `code_review` | `skill` | Engineering checklist loaded for code review, security auditing, and PR verification |
 
 ## Quick Install
 
 ```bash
 julius link search
-julius link web_scraping -y
-julius link review_playbook -y
+julius link web-scraping -y
+julius link review-playbook -y
 julius links
 ```
 
-## Contributing & Starter Templates
-
-See [CONTRIBUTING.md](CONTRIBUTING.md) for Schema v1.0 requirements and starter scaffolds under [templates/](templates/).
-
-## Local Verification
+## Build & Verify (Node 22.18+ / 24+, Zero npm Deps)
 
 ```bash
-npm run validate
-npm test
-npm run check-index
+node scripts/verify.ts --all
+node scripts/build-index.ts --check
+node scripts/make-connector.ts <github-url|http-url|path|cli> --name <id>
 ```
+
+For AI agents building connectors automatically, fetch [`llms.txt`](llms.txt). Human contributors: see [`CONTRIBUTING.md`](CONTRIBUTING.md).

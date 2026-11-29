@@ -3,10 +3,16 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
+  "engines": {
+    "node": ">=22.18.0"
+  },
   "scripts": {
-    "validate": "node scripts/validate-registry.ts",
-    "test": "node scripts/smoke-verify.ts",
+    "verify": "node scripts/verify.ts",
+    "validate": "node scripts/verify.ts --all",
+    "test": "node scripts/verify.ts --all",
     "build-index": "node scripts/build-index.ts",
-    "check-index": "node scripts/build-index.ts --check"
+    "check-index": "node scripts/build-index.ts --check",
+    "new": "node scripts/new-connector.ts",
+    "from": "node scripts/make-connector.ts"
   }
 }
