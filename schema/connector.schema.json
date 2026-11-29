@@ -19,19 +19,10 @@
   "properties": {
     "$schema": { "type": "string" },
     "schema_version": { "type": "string", "const": "1.0" },
-    "id": {
-      "type": "string",
-      "pattern": "^[a-z0-9][a-z0-9_-]{1,48}$"
-    },
+    "id": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{1,48}$" },
     "display_name": { "type": "string", "minLength": 2, "maxLength": 80 },
-    "version": {
-      "type": "string",
-      "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$"
-    },
-    "kind": {
-      "type": "string",
-      "enum": ["provider", "tool", "mcp", "skill", "bundle"]
-    },
+    "version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$" },
+    "kind": { "type": "string", "enum": ["provider", "tool", "mcp", "skill", "bundle"] },
     "description": { "type": "string", "minLength": 5, "maxLength": 400 },
     "aliases": {
       "type": "array",
@@ -44,10 +35,7 @@
       "uniqueItems": true
     },
     "homepage": { "type": "string" },
-    "trust_tier": {
-      "type": "string",
-      "enum": ["official", "verified", "community"]
-    },
+    "trust_tier": { "type": "string", "enum": ["official", "verified", "community"] },
     "notice": { "type": "string", "maxLength": 1000 },
     "permissions": {
       "type": "object",
@@ -56,16 +44,14 @@
       "properties": {
         "network": {
           "type": "array",
+          "minItems": 1,
           "items": { "type": "string", "enum": ["none", "localhost", "outbound-http"] }
         },
-        "filesystem": {
-          "type": "string",
-          "enum": ["none", "workspace-only", "read-only", "host"]
-        },
+        "filesystem": { "type": "string", "enum": ["none", "workspace-only", "read-only", "host"] },
         "subprocess": { "type": "boolean" },
         "env_vars": {
           "type": "array",
-          "items": { "type": "string", "pattern": "^[A-Z][A-Z0-9_]{1,63}$" }
+          "items": { "type": "string", "minLength": 1 }
         }
       }
     },
@@ -74,19 +60,9 @@
       "additionalProperties": false,
       "required": ["files", "runtime"],
       "properties": {
-        "files": {
-          "type": "array",
-          "minItems": 1,
-          "items": { "type": "string", "minLength": 1 }
-        },
-        "runtime": {
-          "type": "string",
-          "enum": ["none", "node", "python", "binary"]
-        },
-        "bootstrap_cmd": {
-          "type": "array",
-          "items": { "type": "string", "minLength": 1 }
-        }
+        "files": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
+        "runtime": { "type": "string", "enum": ["none", "node", "python", "binary"] },
+        "bootstrap_cmd": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
       }
     },
     "capabilities": {
@@ -98,11 +74,22 @@
           "additionalProperties": false,
           "required": ["protocol", "endpoint", "models"],
           "properties": {
-            "protocol": {
-              "type": "string",
-              "enum": ["openai-compat", "anthropic-messages", "ollama"]
+            "protocol": { "type": "string", "enum": ["openai-compat", "anthropic-messages", "ollama"] },
+            "endpoint": {
+              "oneOf": [
+                { "type": "string", "minLength": 4 },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "base_url": { "type": "string", "minLength": 4 },
+                    "url": { "type": "string", "minLength": 4 },
+                    "models_path": { "type": "string" },
+                    "models_endpoint": { "type": "string" }
+                  }
+                }
+              ]
             },
-            "endpoint": { "type": "string", "minLength": 4 },
             "models_endpoint": { "type": "string" },
             "default_model": { "type": "string" },
             "api_key_env": { "type": "string" },
@@ -124,10 +111,7 @@
               "type": "object",
               "additionalProperties": false,
               "properties": {
-                "start_command": {
-                  "type": "array",
-                  "items": { "type": "string", "minLength": 1 }
-                },
+                "start_command": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
                 "health_timeout_ms": { "type": "integer", "minimum": 200, "maximum": 30000 }
               }
             }
@@ -153,11 +137,7 @@
           "required": ["transport", "command"],
           "properties": {
             "transport": { "type": "string", "const": "stdio-ndjson" },
-            "command": {
-              "type": "array",
-              "minItems": 1,
-              "items": { "type": "string", "minLength": 1 }
-            },
+            "command": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } },
             "idle_ttl_seconds": { "type": "integer", "minimum": 10, "maximum": 86400 }
           }
         },
@@ -167,20 +147,14 @@
           "required": ["server_name", "command"],
           "properties": {
             "server_name": { "type": "string", "pattern": "^[a-z0-9][a-z0-9_-]{1,48}$" },
-            "command": {
-              "type": "array",
-              "minItems": 1,
-              "items": { "type": "string", "minLength": 1 }
-            }
+            "command": { "type": "array", "minItems": 1, "items": { "type": "string", "minLength": 1 } }
           }
         },
         "skill": {
           "type": "object",
           "additionalProperties": false,
           "required": ["path"],
-          "properties": {
-            "path": { "type": "string", "minLength": 1 }
-          }
+          "properties": { "path": { "type": "string", "minLength": 1 } }
         }
       }
     }

@@ -1,0 +1,32 @@
+name: Publish Connector Index
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'connectors/**'
+      - 'scripts/**'
+      - 'schema/**'
+
+permissions:
+  contents: write
+
+jobs:
+  publish-index:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Rebuild index.json and index.min.json
+        run: node scripts/build-index.ts
+      - name: Commit updated index if changed
+        run: |
+          if [ -n "$(git status --porcelain index.json index.min.json)" ]; then
+            git config user.name "julius-bot"
+            git config user.email "bot@users.noreply.github.com"
+            git add index.json index.min.json
+            git commit -m "chore(index): rebuild connector index [skip ci]"
+            git push
+          fi

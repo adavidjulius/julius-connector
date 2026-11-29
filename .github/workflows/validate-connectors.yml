@@ -10,11 +10,17 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
-          node-version: '22'
-      - name: Validate manifests, smoke tests, and index
+          node-version: '24'
+      - name: Verify connectors & templates
         run: |
-          node scripts/validate-registry.ts
-          node scripts/smoke-verify.ts
-          node scripts/build-index.ts --check
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            node scripts/verify.ts --changed
+          else
+            node scripts/verify.ts --all
+          fi
+      - name: Check catalog index consistency
+        run: node scripts/build-index.ts --check
